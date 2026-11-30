@@ -5,13 +5,15 @@
 **ReleasePulse** is an Atlassian Forge app for **Jira Cloud, Confluence, Rovo, and the Atlassian MCP Context Bridge**—paired with a zero-setup **Interactive Judge Sandbox**—that computes a live **Release Confidence Score (0–100)**, flags missing rollback plans and high-blast-radius PRs, answers natural-language release questions via **Rovo Agent Actions**, and generates one-click **Confluence release notes**.
 
 - **Live Interactive Sandbox:** https://releasepulse.gilbertcv.com
-- **Demo Video (1080p HD):** https://youtu.be/747O8J1VXhI
+- **Demo Video (1080p HD):** https://youtu.be/yxqZUDKfCto
 
-### Screenshots
+![ReleasePulse Pre-Flight Launch Console](docs/images/01-cover.jpg)
 
-| Blocked Release (`HOLD` · 47/100) | Remediated (`SHIP` · 100/100) & Rovo | Atlassian MCP & Forge Inspector |
+### Visual Overview
+
+| Pre-Flight Confidence Gate | Release Team Workflow | Modular Forge & Rovo Architecture |
 | :---: | :---: | :---: |
-| ![ReleasePulse Dashboard Hold](docs/images/01-dashboard-hold.png) | ![ReleasePulse Ship & Rovo](docs/images/02-remediated-ship-rovo.png) | ![ReleasePulse MCP Inspector](docs/images/03-inspector-mcp-forge.png) |
+| ![ReleasePulse Pre-Flight Console](docs/images/01-cover.jpg) | ![ReleasePulse Engineering Workflow](docs/images/02-workflow.jpg) | ![ReleasePulse Architecture Diorama](docs/images/03-architecture.jpg) |
 
 ---
 
