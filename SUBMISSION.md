@@ -1,5 +1,9 @@
 # ReleasePulse for Jira & Rovo — Codegeist 2026 Submission
 
+- **Live Interactive Sandbox:** https://releasepulse.gilbertcv.com
+- **Demo Video (1080p HD):** https://youtu.be/747O8J1VXhI
+- **GitHub Repository:** https://github.com/gil906/releasepulse-codegeist-2026
+
 ## Inspiration
 
 Every Thursday afternoon before a production cut, engineering leads play detective: opening a dozen Jira tickets to see if QA signed off, skimming pull requests to spot giant database migrations, and digging through Confluence to check whether the rollback runbook was updated this quarter. Critical release context already lives across Atlassian tools, but it is fragmented—so teams either ship blind or burn hours in go/no-go meetings.
