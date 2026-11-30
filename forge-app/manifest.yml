@@ -1,0 +1,134 @@
+modules:
+  jira:issuePanel:
+    - key: releasepulse-issue-panel
+      resource: issue-panel-ui
+      resolver:
+        function: releasepulse-resolver
+      render: native
+      title: ReleasePulse Confidence
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  jira:dashboardGadget:
+    - key: releasepulse-dashboard-gadget
+      title: ReleasePulse Sprint Confidence
+      description: Live Release Confidence Score (0-100), PR blast-radius alerts, and one-click Confluence release notes.
+      thumbnail: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      resource: dashboard-gadget-ui
+      resolver:
+        function: releasepulse-resolver
+      render: native
+
+  rovo:agent:
+    - key: releasepulse-rovo-agent
+      name: ReleasePulse Advisor
+      description: >-
+        Evaluates Jira sprint readiness, PR diff blast radius, and Confluence runbook freshness
+        to compute a 0-100 Release Confidence Score, flag missing rollback plans, and draft
+        ready-to-publish Confluence release notes.
+      prompt: >-
+        You are ReleasePulse Advisor, an expert release engineering assistant embedded in Jira and Confluence.
+        Always ground your answers in real Jira sprint issues, linked Pull Request diff metrics, and Confluence
+        runbook metadata retrieved via your Forge actions and the Atlassian MCP context bridge.
+        When asked whether a release is ready to ship, cite the exact Release Confidence Score (0-100),
+        call out missing rollback plans or high-blast-radius PRs by key, and recommend concrete remediation steps.
+      conversationStarters:
+        - What is our Release Confidence Score for the active sprint?
+        - Which pull requests have the highest blast radius right now?
+        - Are any critical Jira issues missing a rollback plan or fresh runbook?
+        - Generate Confluence release notes for this sprint.
+      actions:
+        - analyze-release-risk
+        - flag-rollback-gaps
+        - generate-release-notes
+        - fetch-mcp-context
+
+  action:
+    - key: analyze-release-risk
+      name: Analyze Release Risk
+      function: rovo-analyze-release-risk
+      actionVerb: GET
+      description: Computes the 0-100 Release Confidence Score for a Jira sprint using issues, PR blast radius, and runbook freshness.
+      inputs:
+        sprintId:
+          title: Sprint ID
+          type: string
+          required: true
+          description: Jira sprint identifier or release version key.
+
+    - key: flag-rollback-gaps
+      name: Flag Rollback & Runbook Gaps
+      function: rovo-flag-rollback-gaps
+      actionVerb: GET
+      description: Lists high-blast-radius pull requests and Jira issues missing rollback plans or up-to-date Confluence runbooks.
+      inputs:
+        sprintId:
+          title: Sprint ID
+          type: string
+          required: true
+          description: Jira sprint identifier to audit for rollback and runbook readiness.
+
+    - key: generate-release-notes
+      name: Generate Confluence Release Notes
+      function: rovo-generate-release-notes
+      actionVerb: CREATE
+      description: Generates structured Confluence release notes containing shipped issues, confidence score, and rollback checklist.
+      inputs:
+        sprintId:
+          title: Sprint ID
+          type: string
+          required: true
+          description: Jira sprint identifier to summarize.
+        spaceKey:
+          title: Confluence Space Key
+          type: string
+          required: false
+          description: Target Confluence space key (defaults to ENG).
+
+    - key: fetch-mcp-context
+      name: Fetch Atlassian MCP Context
+      function: rovo-fetch-mcp-context
+      actionVerb: GET
+      description: Aggregates cross-tool context from Jira, Bitbucket/GitHub PR diffs, and Confluence via the Atlassian MCP context bridge.
+      inputs:
+        sprintId:
+          title: Sprint ID
+          type: string
+          required: true
+          description: Jira sprint identifier for cross-tool MCP lookup.
+
+  function:
+    - key: releasepulse-resolver
+      handler: index.handler
+    - key: rovo-analyze-release-risk
+      handler: index.analyzeReleaseRisk
+    - key: rovo-flag-rollback-gaps
+      handler: index.flagRollbackGaps
+    - key: rovo-generate-release-notes
+      handler: index.generateReleaseNotes
+    - key: rovo-fetch-mcp-context
+      handler: index.fetchMcpContext
+
+resources:
+  - key: issue-panel-ui
+    path: src/frontend/issue-panel.jsx
+  - key: dashboard-gadget-ui
+    path: src/frontend/dashboard-gadget.jsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:sprint:jira-software
+    - read:confluence-content.all
+    - write:confluence-content
+    - read:confluence-space.summary
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - https://mcp.atlassian.com
+
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/releasepulse-codegeist-2026

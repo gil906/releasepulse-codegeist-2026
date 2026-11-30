@@ -1,0 +1,17 @@
+Every engineering team knows that tense Thursday afternoon right before a production release. You have a dozen Jira tickets, half a dozen pull requests, and a Confluence runbook somewhere that nobody has opened in months. You want one honest answer: are we actually safe to ship?
+
+That is why we built ReleasePulse for Jira and Rovo.
+
+ReleasePulse pulls your Jira sprint issues, linked pull request diff blast radius through the Atlassian MCP context bridge, and Confluence runbook freshness into one clear Release Confidence Score from zero to one hundred.
+
+Let us walk through a real release right here in our Interactive Judge Sandbox. We are looking at Payments Checkout version two point fourteen. Right away, ReleasePulse holds the release with a low confidence score and shows you exactly why across four transparent pillars: Sprint Readiness, PR Blast Radius, Rollback and Runbooks, and CI Signal.
+
+When I hover over any color-coded pill, like Jira ticket PAY-412, pull request PR-884, or runbook RB-19, ReleasePulse highlights every linked item across the workspace at the same time. Here we immediately spot three dangerous gaps: a Stripe webhook migration with no rollback plan, a massive forty-two file pull request touching four services without senior review or a feature flag, and a Confluence runbook that has not been updated in one hundred and eighteen days.
+
+Now watch what happens as the team closes those gaps. One click to attach the rollback plan, resolve the P1 review blocker, guard the pull request behind a feature flag, approve senior review, and refresh the Confluence runbook. The confidence ring climbs live all the way to one hundred out of one hundred, flipping the verdict from Hold to Ship.
+
+Next, instead of pinging three people in chat, we ask our Rovo Agent, ReleasePulse Advisor, directly: which pull request has the biggest blast radius, or can we ship today? Rovo triggers its native Forge actions and replies with clickable entity citations.
+
+Finally, one click generates ready-to-publish Confluence release notes in both Markdown and Confluence Storage XML, complete with the live confidence badge and rollback checklist. And if you open the Inspector drawer in the top right, you can inspect the live Atlassian MCP trace and our real Forge manifest, ready to deploy to Jira Cloud in three commands.
+
+ReleasePulse: build with context, and ship with confidence.

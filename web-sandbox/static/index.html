@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReleasePulse for Jira &amp; Rovo — Interactive Judge Sandbox</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RP</div>
+        <div class="brand-copy">
+          <h1>ReleasePulse</h1>
+          <span class="brand-sub">Jira · Rovo · Confluence · MCP</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="hero-confidence-pill" class="status-pill pill-hold" aria-live="polite">
+          Loading…
+        </span>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Toggle Dark / Light theme" aria-label="Toggle theme">
+          ◐
+        </button>
+        <button id="inspector-open-btn" class="icon-btn" type="button" title="Open Forge &amp; MCP Inspector" aria-label="Open Inspector Drawer">
+          •••
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Collapsible 3-Step Guided Onboarding Banner -->
+    <section id="onboarding-banner" class="onboarding-banner" aria-label="3-step quick guide">
+      <div class="onboarding-header">
+        <div>
+          <span class="eyebrow">30-Second Judge Walkthrough</span>
+          <h2>Ship releases with real Jira, PR diff, and Confluence context.</h2>
+        </div>
+        <button id="onboarding-toggle" class="ghost-btn" type="button" aria-expanded="true">
+          Hide guide
+        </button>
+      </div>
+      <div id="onboarding-steps" class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <div>
+            <strong>Pick a Release Sprint</strong>
+            <p>Switch between a risky checkout migration, a medium search rollout, or a green auth release.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <div>
+            <strong>Inspect &amp; Fix Risk Gaps</strong>
+            <p>Hover any entity pill to cross-highlight Jira, PRs, and Runbooks. Click Fix to watch the score climb.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <div>
+            <strong>Ask Rovo &amp; Publish Notes</strong>
+            <p>Query ReleasePulse Advisor and generate ready-to-publish Confluence release notes in one click.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Release Selector Bar -->
+    <section class="selector-bar" aria-label="Release sprint selector">
+      <div id="release-tabs" class="release-tabs" role="tablist"></div>
+      <div class="selector-controls">
+        <button id="reset-scenario-btn" class="ghost-btn" type="button">Reset Scenario</button>
+        <button id="open-notes-btn" class="primary-btn" type="button">Generate Confluence Notes</button>
+      </div>
+    </section>
+
+    <!-- Main Executive Workspace Grid -->
+    <div class="workspace-grid">
+      <!-- Left Column: Confidence Ring + Context Entities -->
+      <section class="panel score-panel border-beam" aria-label="Release confidence overview">
+        <div class="score-hero">
+          <div class="ring-wrap">
+            <svg class="progress-ring" viewBox="0 0 140 140" role="img" aria-label="Release Confidence Score">
+              <circle class="ring-track" cx="70" cy="70" r="58" />
+              <circle id="score-ring-fill" class="ring-fill" cx="70" cy="70" r="58" />
+            </svg>
+            <div class="ring-center">
+              <span id="score-number" class="score-number">0</span>
+              <span id="score-grade" class="score-grade">—</span>
+            </div>
+          </div>
+          <div class="score-meta">
+            <span id="release-sprint-label" class="eyebrow">Sprint</span>
+            <h3 id="release-title">Loading release…</h3>
+            <p id="release-verdict" class="verdict-copy"></p>
+            <div class="meta-row">
+              <span id="release-team"></span>
+              <span id="release-window"></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="pillar-list" class="pillar-list"></div>
+
+        <div class="context-section">
+          <div class="section-head">
+            <h4>Linked Atlassian &amp; Git Context</h4>
+            <span class="hint-text">Hover any pill to cross-highlight</span>
+          </div>
+
+          <div class="context-group">
+            <span class="group-label">Jira Sprint Issues</span>
+            <div id="jira-list" class="entity-list"></div>
+          </div>
+
+          <div class="context-group">
+            <span class="group-label">Linked Pull Requests (Blast Radius)</span>
+            <div id="pr-list" class="entity-list"></div>
+          </div>
+
+          <div class="context-group">
+            <span class="group-label">Confluence Runbooks</span>
+            <div id="runbook-list" class="entity-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Risk Flags + Interactive Rovo Agent -->
+      <div class="right-column">
+        <section class="panel flags-panel" aria-label="Actionable risk flags">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Automated Release Gates</span>
+              <h3>Risk Flags &amp; One-Click Remediation</h3>
+            </div>
+            <span id="flag-count-badge" class="count-chip">0 open</span>
+          </div>
+          <div id="flags-list" class="flags-list"></div>
+        </section>
+
+        <section class="panel rovo-panel" aria-label="Rovo Agent Q&A">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Rovo Agent · Forge Actions</span>
+              <h3>Ask ReleasePulse Advisor</h3>
+            </div>
+            <span id="rovo-action-badge" class="action-chip">Ready</span>
+          </div>
+
+          <div class="quick-prompts" id="quick-prompts">
+            <button type="button" class="prompt-chip" data-q="Can we ship this release today?">Can we ship today?</button>
+            <button type="button" class="prompt-chip" data-q="Which PR has the biggest blast radius?">Biggest blast-radius PR?</button>
+            <button type="button" class="prompt-chip" data-q="Which rollback plans or runbooks are missing?">Missing rollback plans?</button>
+            <button type="button" class="prompt-chip" data-q="Generate Confluence release notes for this sprint.">Draft release notes</button>
+          </div>
+
+          <div id="rovo-response" class="rovo-response">
+            <p class="muted">Ask a question above to invoke a live Rovo Forge Action grounded in Jira, PR diffs, and Confluence.</p>
+          </div>
+
+          <form id="rovo-form" class="rovo-form">
+            <input
+              id="rovo-input"
+              type="text"
+              placeholder="Ask Rovo about blockers, PR risk, or rollback gaps…"
+              autocomplete="off"
+              required
+            />
+            <button class="primary-btn" type="submit">Ask Rovo</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Confluence Release Notes Modal -->
+  <div id="notes-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="notes-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">Confluence Cloud v2 Publisher</span>
+          <h3 id="notes-modal-title">Generated Release Notes</h3>
+        </div>
+        <button id="notes-close-btn" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button id="tab-md" class="tab-btn active" type="button">Markdown Preview</button>
+        <button id="tab-html" class="tab-btn" type="button">Confluence Storage XML</button>
+        <button id="copy-notes-btn" class="ghost-btn" type="button">Copy to Clipboard</button>
+      </div>
+      <pre id="notes-output" class="code-output"></pre>
+    </div>
+  </div>
+
+  <!-- Slide-over Inspector Drawer (Deep Forge / Rovo / MCP Telemetry) -->
+  <aside id="inspector-drawer" class="drawer hidden" aria-label="Forge and MCP Inspector">
+    <div class="drawer-head">
+      <div>
+        <span class="eyebrow">Developer Diagnostics</span>
+        <h3>Forge · Rovo · MCP Inspector</h3>
+      </div>
+      <button id="inspector-close-btn" class="icon-btn" type="button" aria-label="Close inspector">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <h4>Atlassian MCP Context Bridge Trace</h4>
+        <div id="mcp-trace-list" class="trace-list"></div>
+      </div>
+      <div class="drawer-section">
+        <h4>Forge App Manifest (<code>forge-app/manifest.yml</code>)</h4>
+        <div id="manifest-summary" class="manifest-summary"></div>
+      </div>
+      <div class="drawer-section">
+        <h4>Deploy to Real Jira Cloud (3 Steps)</h4>
+        <pre class="mini-code">cd forge-app
+npm install
+forge deploy &amp;&amp; forge install --product jira</pre>
+      </div>
+    </div>
+  </aside>
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
